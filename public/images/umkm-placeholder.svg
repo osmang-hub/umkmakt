@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <rect width="800" height="560" fill="#e7f0fa"/>
+  <circle cx="400" cy="230" r="115" fill="#c5d9ee"/>
+  <path d="M256 393h288l-26-96H282z" fill="#0b4e91"/>
+  <path d="M278 296h244l54 39H224z" fill="#f2bc28"/>
+  <path d="M292 291q0-76 108-76t108 76" fill="#fff" stroke="#0b4e91" stroke-width="18"/>
+  <text x="400" y="478" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#234567">Foto UMKM belum tersedia</text>
+</svg>
