@@ -4,10 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['nama_tempat', 'jenis_umkm', 'alamat', 'latitude', 'longitude', 'foto_path', 'legacy_id'])]
 class Umkm extends Model
 {
+    public function photoUrl(): ?string
+    {
+        if (! $this->foto_path) {
+            return null;
+        }
+
+        return Storage::disk(config('filesystems.umkm_photo_disk', 'public'))->url($this->foto_path);
+    }
+
     public static function canonicalCategory(?string $category): string
     {
         $category = trim((string) $category);

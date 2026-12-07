@@ -10,8 +10,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 #[Hidden(['password_hash'])]
 class AdminUser extends Authenticatable
 {
-    protected $connection = 'legacy_umkm';
-
     protected $table = 'admin_users';
 
     public $timestamps = false;
@@ -19,6 +17,11 @@ class AdminUser extends Authenticatable
     public function getAuthPasswordName(): string
     {
         return 'password_hash';
+    }
+
+    public function getConnectionName(): ?string
+    {
+        return config('auth.admin_database_connection') ?: parent::getConnectionName();
     }
 
     public function getNameAttribute(): string

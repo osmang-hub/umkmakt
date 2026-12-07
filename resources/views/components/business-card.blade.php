@@ -1,9 +1,7 @@
 @props(['umkm', 'featured' => false])
 
 @php
-    $photoUrl = $umkm->foto_path
-        ? asset('storage/'.$umkm->foto_path)
-        : asset('images/umkm-placeholder.svg');
+    $photoUrl = $umkm->photoUrl() ?: asset('images/umkm-placeholder.svg');
     $category = $umkm->jenis_umkm ?: 'UMKM Lainnya';
     $mapQuery = $umkm->coordinatesForMaps() ?: $umkm->alamat;
 @endphp
