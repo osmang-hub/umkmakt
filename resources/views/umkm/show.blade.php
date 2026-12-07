@@ -7,7 +7,7 @@
     <a href="{{ route('umkm.index') }}" class="back-link">← Kembali ke direktori</a>
     <article class="detail-card">
         <button class="detail-photo business-photo is-loading" type="button" data-image-viewer-trigger aria-label="Lihat foto lengkap {{ $umkm->nama_tempat }}">
-            <img src="{{ $umkm->foto_path ? asset('storage/'.$umkm->foto_path) : asset('images/umkm-placeholder.svg') }}" alt="Foto {{ $umkm->nama_tempat }}" width="960" height="720" decoding="async" data-source="database" data-subject="{{ $umkm->nama_tempat }}">
+            <img src="{{ $umkm->photoUrl() ?: asset('images/umkm-placeholder.svg') }}" alt="Foto {{ $umkm->nama_tempat }}" width="960" height="720" decoding="async" data-source="database" data-subject="{{ $umkm->nama_tempat }}">
             <span class="photo-zoom-icon" aria-hidden="true"><i class="bi bi-arrows-fullscreen"></i></span>
         </button>
         <div class="detail-content">

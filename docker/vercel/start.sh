@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+port="${PORT:-80}"
+if ! printf '%s' "$port" | grep -Eq '^[0-9]+$'; then
+    echo "PORT must be a numeric port." >&2
+    exit 1
+fi
+
+sed -i "s/^Listen .*/Listen ${port}/" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \*:.*>/<VirtualHost *:${port}>/" /etc/apache2/sites-available/000-default.conf
+
+exec apache2-foreground

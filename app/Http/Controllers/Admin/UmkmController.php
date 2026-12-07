@@ -26,7 +26,7 @@ class UmkmController extends Controller
     {
         $data = $this->validatedData($request);
         if ($request->hasFile('foto')) {
-            $data['foto_path'] = $request->file('foto')->store('umkm', 'public');
+            $data['foto_path'] = $request->file('foto')->store('umkm', config('filesystems.umkm_photo_disk', 'public'));
         }
 
         Umkm::create($data);
@@ -45,14 +45,14 @@ class UmkmController extends Controller
         $previousPhoto = $umkm->foto_path;
         $photoWasReplaced = $request->hasFile('foto');
         if ($photoWasReplaced) {
-            $newPhoto = $request->file('foto')->store('umkm', 'public');
+            $newPhoto = $request->file('foto')->store('umkm', config('filesystems.umkm_photo_disk', 'public'));
             $data['foto_path'] = $newPhoto;
         }
 
         $umkm->update($data);
 
         if ($photoWasReplaced && $previousPhoto) {
-            Storage::disk('public')->delete($previousPhoto);
+            Storage::disk(config('filesystems.umkm_photo_disk', 'public'))->delete($previousPhoto);
         }
 
         return to_route('admin.umkm.index')->with('status', 'Data UMKM berhasil diperbarui.');
@@ -63,7 +63,7 @@ class UmkmController extends Controller
         $foto = $umkm->foto_path;
         $umkm->delete();
         if ($foto) {
-            Storage::disk('public')->delete($foto);
+            Storage::disk(config('filesystems.umkm_photo_disk', 'public'))->delete($foto);
         }
 
         return to_route('admin.umkm.index')->with('status', 'Data UMKM berhasil dihapus permanen.');

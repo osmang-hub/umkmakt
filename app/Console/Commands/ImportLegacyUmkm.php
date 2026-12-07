@@ -113,11 +113,10 @@ class ImportLegacyUmkm extends Command
         }
 
         $relativePath = 'umkm/legacy/'.$filename;
-        $target = Storage::disk('public')->path($relativePath);
-        File::ensureDirectoryExists(dirname($target));
+        $disk = Storage::disk(config('filesystems.umkm_photo_disk', 'public'));
 
-        if (! File::exists($target)) {
-            File::copy($source, $target);
+        if (! $disk->exists($relativePath)) {
+            $disk->put($relativePath, File::get($source));
         }
 
         return $relativePath;

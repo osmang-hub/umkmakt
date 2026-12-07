@@ -13,7 +13,7 @@ Vite sudah dibuild ke `public/build`. Jika stylesheet diubah, jalankan `npm run 
 
 ## Akun administrator
 
-Login admin menggunakan akun pada tabel `umkmakt.admin_users`. Kolom login yang dipakai adalah `username`, `nama`, dan `password_hash` (bcrypt). Masukkan username dan kata sandi yang sudah tercatat di tabel tersebut.
+Login admin menggunakan kolom `username`, `nama`, dan `password_hash` (bcrypt). Pada Laragon, `ADMIN_DB_CONNECTION=legacy_umkm` membaca akun dari `umkmakt.admin_users`; di deployment, tabel `admin_users` dibuat di database aplikasi oleh migrasi dan akun dapat dibuat dengan `php artisan admin:create`.
 
 Untuk membuat admin tambahan dari terminal Laragon:
 
@@ -42,3 +42,15 @@ Nama, username, dan kata sandi diminta secara interaktif. Kata sandi tidak dicet
 - `/admin/umkm` — daftar serta pengelolaan UMKM setelah admin masuk.
 
 QR lokal hanya cocok untuk uji coba di jaringan yang sama. QR cetak memerlukan URL publik yang tetap.
+
+## Deploy ke Vercel
+
+Proyek ini memakai Laravel dan PHP 8.3. Vercel menjalankannya sebagai container HTTP melalui `Dockerfile.vercel`; runtime container Vercel saat ini masih beta. Database dan penyimpanan foto harus memakai layanan eksternal karena filesystem container tidak cocok untuk menyimpan data aplikasi secara permanen.
+
+1. Hubungkan repository ini ke proyek Vercel. Biarkan Root Directory di root repository dan gunakan `Dockerfile.vercel` sebagai entrypoint container bila pengaturan proyek meminta pilihan runtime.
+2. Siapkan database MySQL yang dapat diakses dari Vercel. Tambahkan environment variables `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`. Buat `APP_KEY` dengan `php artisan key:generate --show`; jangan commit atau kirim nilainya ke chat.
+3. Set `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, dan `UMKM_PHOTO_DISK=s3`. Atur `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_URL`, dan bila perlu `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT`, serta `AWS_DEFAULT_VISIBILITY` untuk bucket S3 yang dapat menyajikan foto publik. Jangan set `ADMIN_DB_CONNECTION` di Vercel; akun admin akan memakai database aplikasi.
+4. Setelah environment database siap, jalankan `php artisan migrate --force` satu kali pada database aplikasi. Buat akun admin dengan `php artisan admin:create`. Foto dan data lama dapat diimpor dari lingkungan yang masih memiliki database `umkmakt` dan folder foto sumber dengan `php artisan umkm:import-legacy`; arahkan environment database target ke database aplikasi dan `UMKM_PHOTO_DISK=s3` agar foto ikut tersalin ke bucket.
+5. Deploy sebagai Preview terlebih dahulu, cek halaman publik dan `/login`, lalu promosikan hasil yang sudah dicek ke Production.
+
+Perintah migrasi, pembuatan akun, dan impor dijalankan dari lingkungan dengan PHP 8.3 yang dapat menjangkau database tujuan; tidak dijalankan otomatis saat container web mulai, supaya beberapa instance Vercel tidak berlomba memigrasikan database.

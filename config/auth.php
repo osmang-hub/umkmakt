@@ -4,6 +4,8 @@ use App\Models\AdminUser;
 
 return [
 
+    'admin_database_connection' => env('ADMIN_DB_CONNECTION'),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
