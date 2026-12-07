@@ -22,10 +22,11 @@ RUN apt-get update \
         libjpeg62-turbo-dev \
         libonig-dev \
         libpng-dev \
+        libpq-dev \
         libxml2-dev \
         libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath exif gd mbstring opcache pdo_mysql xml zip \
+    && docker-php-ext-install -j"$(nproc)" bcmath exif gd mbstring opcache pdo_mysql pdo_pgsql xml zip \
     && a2enmod headers rewrite \
     && rm -rf /var/lib/apt/lists/*
 
